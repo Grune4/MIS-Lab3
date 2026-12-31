@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/meal_detail.dart';
+import '../services/favorites_service.dart';
 import '../services/meal_api.dart';
 
 class MealDetailScreen extends StatefulWidget {
@@ -15,12 +16,36 @@ class MealDetailScreen extends StatefulWidget {
 
 class _MealDetailScreenState extends State<MealDetailScreen> {
   final MealApi _mealApi = MealApi();
+  final FavoritesService _favoritesService = FavoritesService();
   late Future<MealDetail> _mealFuture;
+  bool _isFavorite = false;
+  MealDetail? _currentMeal;
 
   @override
   void initState () {
     super.initState();
     _mealFuture = widget.isRandom ? _mealApi.fetchRandomMeal() : _mealApi.fetchMealDetail(widget.mealId!);
+    _mealFuture.then((meal) {
+      setState(() {
+        _currentMeal = meal;
+      });
+      _checkFavoriteStatus(meal.id);
+    });
+  }
+
+  Future<void> _checkFavoriteStatus (String mealId) async {
+    final favorites = await _favoritesService.getFavorites();
+    setState(() {
+      _isFavorite = favorites.contains(mealId);
+    });
+  }
+
+  Future<void> _onFavoriteTapped () async {
+    if (_currentMeal == null) return;
+    await _favoritesService.toggleFavorite(_currentMeal!.id);
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
   }
 
   Future<void> _launchYoutube (String url) async {
@@ -38,7 +63,14 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isRandom ? "Рандом рецепт на денот" : "Рецепт")
+        title: Text(widget.isRandom ? "Рандом рецепт на денот" : "Рецепт"),
+        actions: [
+          IconButton(
+            icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
+            color: _isFavorite ? Colors.red : Colors.black,
+            onPressed: _currentMeal == null ? null : _onFavoriteTapped,
+          )
+        ],
       ),
       body: FutureBuilder<MealDetail> (
         future: _mealFuture,

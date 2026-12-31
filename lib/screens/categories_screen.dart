@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lab2/screens/favorite_meals.dart';
 import 'package:lab2/widgets/category_card.dart';
 
 import '../models/category.dart';
@@ -74,6 +75,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             icon: const Icon(Icons.shuffle),
             tooltip: "Рандом рецепт на денот",
             onPressed: _openRandomRecipe
+          ),
+          IconButton(
+            icon: const Icon(Icons.account_circle),
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoriteMeals()));
+            }
           )
         ]
       ),

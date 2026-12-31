@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lab2/services/favorites_service.dart';
 
 import '../models/meal_summary.dart';
 import '../services/meal_api.dart';
@@ -26,10 +27,23 @@ class _MealsByCategoryScreenState extends State<MealsByCategoryScreen> {
   bool _isLoading = true;
   String? _errorMessage;
 
+  final FavoritesService _favoritesService = FavoritesService();
+  Set<String> _favoriteIds = {};
+  bool _isLoadingFavorites = true;
+
   @override
   void initState () {
     super.initState();
     _loadMeals();
+    _loadFavorites();
+  }
+
+  Future<void> _loadFavorites () async {
+    final list = await _favoritesService.getFavorites();
+    setState(() {
+      _favoriteIds = list.toSet();
+      _isLoadingFavorites = false;
+    });
   }
 
   Future<void> _loadMeals () async {
@@ -138,8 +152,19 @@ class _MealsByCategoryScreenState extends State<MealsByCategoryScreen> {
                       MaterialPageRoute(
                         builder: (_) => MealDetailScreen(mealId: meal.id)
                       )
-                    );
-                  }
+                    ).then((_) => _loadFavorites());
+                  },
+                  isFavorite: _favoriteIds.contains(meal.id),
+                  onFavoriteToggle: () async {
+                    await _favoritesService.toggleFavorite(meal.id);
+                    setState(() {
+                      if (_favoriteIds.contains(meal.id)) {
+                        _favoriteIds.remove(meal.id);
+                      } else {
+                        _favoriteIds.add(meal.id);
+                      }
+                    });
+                  },
                 );
               }
             )

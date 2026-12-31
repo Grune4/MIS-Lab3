@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:lab2/services/favorites_service.dart';
 import '../models/meal_summary.dart';
 
 class MealGridItem extends StatelessWidget {
   final MealSummary meal;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback onFavoriteToggle;
 
   const MealGridItem({
     super.key,
     required this.meal,
     required this.onTap,
+    required this.isFavorite,
+    required this.onFavoriteToggle
   });
 
   @override
@@ -65,6 +70,18 @@ class MealGridItem extends StatelessWidget {
                   ],
                 ),
               ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child:
+                  IconButton(
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite ? Colors.red : Colors.white
+                    ),
+                    onPressed: onFavoriteToggle
+                  )
+              )
             ],
           ),
         ),
